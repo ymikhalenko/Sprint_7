@@ -1,30 +1,36 @@
 import pytest
 import requests
+import allure
 from constants import ORDERS_URL
+from helpers import order_data
 
 
-@pytest.mark.parametrize("color", [
-    ('BLACK'),
-    ('GRAY'),
-    (None),
-])
-def test_create_order(order_data, color):
-    url = ORDERS_URL
-    payload = {
-        "firstName": order_data.firstName,
-        "lastName": order_data.lastName,
-        "address": order_data.address,
-        "metroStation": order_data.metroStation,
-        "phone": order_data.phone,
-        "rentTime": order_data.rentTime,
-        "deliveryDate": order_data.deliveryDate,
-        "comment": order_data.comment,
-        "color": order_data.color
-    }
+class TestCreateOrder:
+    @allure.title("Create valid order")
+    @pytest.mark.parametrize("color", [
+        ('BLACK'),
+        ('GRAY'),
+        (None),
+    ])
+    def test_create_order(self, color):
+        url = ORDERS_URL
+        data = order_data()
+        payload = {
+            "firstName": data.firstName,
+            "lastName": data.lastName,
+            "address": data.address,
+            "metroStation": data.metroStation,
+            "phone": data.phone,
+            "rentTime": data.rentTime,
+            "deliveryDate": data.deliveryDate,
+            "comment": data.comment,
+            "color": [color] if color else None
+        }
 
-    response = requests.post(url, json=payload)
+        with allure.step("Send POST request to create order"):
+            response = requests.post(url, json=payload)
 
-    assert response.status_code == 201
-
-    body = response.json()
-    assert body["track"]
+        with allure.step("Verify POST request to courier login returned success"):
+            assert response.status_code == 201
+            body = response.json()
+            assert body["track"]

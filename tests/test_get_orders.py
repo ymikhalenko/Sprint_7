@@ -1,17 +1,21 @@
 import pytest
 import requests
+import allure
 from constants import ORDERS_URL
 
 
-def test_get_orders(courier_loggedin):
-    url = ORDERS_URL
-    query_params = {
-        "courierId": courier_loggedin.id,
-    }
+class TestGetOrders:
+    @allure.title("Get orders")
+    def test_get_orders(self, courier_loggedin):
+        url = ORDERS_URL
+        query_params = {
+            "courierId": courier_loggedin.id,
+        }
 
-    response = requests.get(url, params=query_params)
+        with allure.step("Send GET request to get orders"):
+            response = requests.get(url, params=query_params)
 
-    assert response.status_code == 200
-
-    body = response.json()
-    assert "orders" in body
+        with allure.step("Verify GET request to get orders returned success"):
+            assert response.status_code == 200
+            body = response.json()
+            assert "orders" in body
